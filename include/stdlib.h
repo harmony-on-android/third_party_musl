@@ -183,7 +183,7 @@ _LIBCPP_HIDE_FROM_ABI unsigned long long strtoull_l(const char *nptr, char **end
 #endif
 #endif
 
-#if defined(_LARGEFILE64_SOURCE) || defined(_GNU_SOURCE)
+#if !defined(__ANDROID__) && (defined(_LARGEFILE64_SOURCE) || defined(_GNU_SOURCE))
 #define mkstemp64 mkstemp
 #define mkostemp64 mkostemp
 #if defined(_GNU_SOURCE) || defined(_BSD_SOURCE)
@@ -192,7 +192,7 @@ _LIBCPP_HIDE_FROM_ABI unsigned long long strtoull_l(const char *nptr, char **end
 #endif
 #endif
 
-#ifndef __LITEOS__
+#if !defined(__LITEOS__) && !defined(__ANDROID__)
 #include <fortify/stdlib.h>
 #endif
 #ifdef __cplusplus

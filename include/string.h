@@ -109,7 +109,7 @@ char *basename();
 #endif
 #endif
 
-#ifndef __LITEOS__
+#if !defined(__LITEOS__) && !defined(__ANDROID__)
 #include <fortify/string.h>
 #endif
 #ifdef __cplusplus

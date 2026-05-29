@@ -203,6 +203,8 @@ struct start_args {
 static int start(void *p)
 {
 	struct start_args *args = p;
+	__musl_bridge_register(
+		(struct pthread *)(__get_tp() - sizeof(struct __pthread) - TP_OFFSET));
 	int state = args->control;
 	if (state) {
 		if (a_cas(&args->control, 1, 2)==1)
@@ -220,6 +222,8 @@ static int start(void *p)
 static int start_c11(void *p)
 {
 	struct start_args *args = p;
+	__musl_bridge_register(
+		(struct pthread *)(__get_tp() - sizeof(struct __pthread) - TP_OFFSET));
 	int (*start)(void*) = (int(*)(void*)) args->start_func;
 	__pthread_exit((void *)(uintptr_t)start(args->start_arg));
 	return 0;
