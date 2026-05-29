@@ -155,7 +155,7 @@ int statx(int, const char *__restrict, int, unsigned, struct statx *__restrict);
 #endif
 #endif
 
-#if defined(_LARGEFILE64_SOURCE) || defined(_GNU_SOURCE)
+#if !defined(__ANDROID__) && (defined(_LARGEFILE64_SOURCE) || defined(_GNU_SOURCE))
 #define stat64 stat
 #define fstat64 fstat
 #define lstat64 lstat
@@ -176,7 +176,7 @@ __REDIR(futimens, __futimens_time64);
 __REDIR(utimensat, __utimensat_time64);
 #endif
 
-#ifndef __LITEOS__
+#if !defined(__LITEOS__) && !defined(__ANDROID__)
 #include <fortify/stat.h>
 #endif
 #ifdef __cplusplus

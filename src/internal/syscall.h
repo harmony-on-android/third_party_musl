@@ -42,7 +42,9 @@ hidden long __syscall_ret(unsigned long),
 #define __SYSCALL_DISP(b,...) __SYSCALL_CONCAT(b,__SYSCALL_NARGS(__VA_ARGS__))(__VA_ARGS__)
 
 #define __syscall(...) __SYSCALL_DISP(__syscall,__VA_ARGS__)
+#ifndef __ANDROID__
 #define syscall(...) __syscall_ret(__syscall(__VA_ARGS__))
+#endif
 
 #define socketcall(nm,a,b,c,d,e,f) __syscall_ret(__socketcall(nm,a,b,c,d,e,f))
 #define socketcall_cp(nm,a,b,c,d,e,f) __syscall_ret(__socketcall_cp(nm,a,b,c,d,e,f))
@@ -249,8 +251,13 @@ static inline long __alt_socketcall(int sys, int sock, int cp, syscall_arg_t a, 
 /* Ensure that the plain syscall names are defined even for "time64-only"
  * archs. These facilitate callers passing null time arguments, and make
  * tests for establishing which to use/fallback-to more consistent when
- * they do need to be called with time arguments. */
+ * they do need to be called with time arguments.
+ *
+ * On Android aarch64, the NDK already provides time64-capable syscall
+ * numbers (e.g. SYS_futex = __NR_futex = 98), so these redirects are
+ * unnecessary and would resolve to undefined *_time64 symbols. */
 
+#ifndef __ANDROID__
 #ifndef SYS_clock_gettime
 #define SYS_clock_gettime SYS_clock_gettime64
 #endif
@@ -326,6 +333,7 @@ static inline long __alt_socketcall(int sys, int sock, int cp, syscall_arg_t a, 
 #ifndef SYS_sched_rr_get_interval
 #define SYS_sched_rr_get_interval SYS_sched_rr_get_interval_time64
 #endif
+#endif /* __ANDROID__ */
 
 
 

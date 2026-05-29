@@ -1,7 +1,7 @@
 #define _GNU_SOURCE
 #include "pthread_impl.h"
 #include <sys/mman.h>
-#ifndef __LITEOS__
+#if !defined(__LITEOS__) && !defined(__ANDROID__)
 #include "param_check.h"
 #include "musl_log.h"
 #endif

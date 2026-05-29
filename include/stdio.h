@@ -221,7 +221,7 @@ typedef struct _IO_cookie_io_functions_t {
 FILE *fopencookie(void *, const char *, cookie_io_functions_t);
 #endif
 
-#if defined(_LARGEFILE64_SOURCE) || defined(_GNU_SOURCE)
+#if !defined(__ANDROID__) && (defined(_LARGEFILE64_SOURCE) || defined(_GNU_SOURCE))
 #define tmpfile64 tmpfile
 #define fopen64 fopen
 #define freopen64 freopen
@@ -276,7 +276,7 @@ enum fdsan_error_level fdsan_get_error_level();
 enum fdsan_error_level fdsan_set_error_level(enum fdsan_error_level new_level);
 enum fdsan_error_level fdsan_set_error_level_from_param(enum fdsan_error_level default_level);
 
-#ifndef __LITEOS__
+#if !defined(__LITEOS__) && !defined(__ANDROID__)
 #include <fortify/stdio.h>
 #endif
 

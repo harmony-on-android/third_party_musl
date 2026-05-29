@@ -417,7 +417,7 @@ __REDIR(recvmmsg, __recvmmsg_time64);
 #endif
 #endif
 
-#ifndef __LITEOS__
+#if !defined(__LITEOS__) && !defined(__ANDROID__)
 #include <fortify/socket.h>
 #endif
 #ifdef __cplusplus

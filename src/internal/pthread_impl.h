@@ -10,7 +10,7 @@
 #include "syscall.h"
 #include "atomic.h"
 #include "futex.h"
-#ifndef __LITEOS__
+#if !defined(__LITEOS__) && !defined(__ANDROID__)
 #include "musl_log.h"
 #endif
 #include "pthread_arch.h"
@@ -172,7 +172,8 @@ enum {
 #ifdef TLS_ABOVE_TP
 #define TP_ADJ(p) ((char *)(p) + sizeof(struct pthread) + TP_OFFSET)
 #ifndef __LITEOS_A__
-#define __pthread_self() ((pthread_t)(__get_tp() - sizeof(struct __pthread) - TP_OFFSET))
+extern hidden struct pthread *__musl_bridge_self(void);
+#define __pthread_self() __musl_bridge_self()
 #endif
 #else
 #define TP_ADJ(p) (p)
@@ -277,8 +278,10 @@ static inline int __is_mutex_destroyed(int mutex_type)
 
 static inline void __handle_using_destroyed_mutex(const char *function_name)
 {
-#ifndef __LITEOS__
+#if !defined(__LITEOS__) && !defined(__ANDROID__)
 	MUSL_LOGE("Fortify Error: %{public}s called on a destroyed mutex", function_name);
+#else
+	(void)function_name;
 #endif
 }
 
