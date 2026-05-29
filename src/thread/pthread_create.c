@@ -196,6 +196,7 @@ void __do_cleanup_pop(struct __ptcb *cb)
 struct start_args {
 	void *(*start_func)(void *);
 	void *start_arg;
+	void *tcb;            // musl struct pthread*
 	volatile int control;
 	unsigned long sig_mask[_NSIG/8/sizeof(long)];
 };
@@ -203,8 +204,7 @@ struct start_args {
 static int start(void *p)
 {
 	struct start_args *args = p;
-	__musl_bridge_register(
-		(struct pthread *)(__get_tp() - sizeof(struct __pthread) - TP_OFFSET));
+	__musl_bridge_register((struct pthread *)args->tcb);
 	int state = args->control;
 	if (state) {
 		if (a_cas(&args->control, 1, 2)==1)
@@ -222,8 +222,7 @@ static int start(void *p)
 static int start_c11(void *p)
 {
 	struct start_args *args = p;
-	__musl_bridge_register(
-		(struct pthread *)(__get_tp() - sizeof(struct __pthread) - TP_OFFSET));
+	__musl_bridge_register((struct pthread *)args->tcb);
 	int (*start)(void*) = (int(*)(void*)) args->start_func;
 	__pthread_exit((void *)(uintptr_t)start(args->start_arg));
 	return 0;
@@ -349,6 +348,7 @@ int __pthread_create(pthread_t *restrict res, const pthread_attr_t *restrict att
 	struct start_args *args = (void *)stack;
 	args->start_func = entry;
 	args->start_arg = arg;
+	args->tcb = new;
 	args->control = attr._a_sched ? 1 : 0;
 
 	/* Application signals (but not the synccall signal) must be
